@@ -17,6 +17,25 @@ NOTIFICATION_TYPE_TITLES = {
 }
 
 
+# Seconds to wait for Google. Sending runs in the request that created the Notification Log.
+REQUEST_TIMEOUT = 10
+
+# How long FCM keeps a push for an offline device (seconds).
+PUSH_TTL = 24 * 3600
+
+
+def build_fcm_message(token: str, data: dict) -> dict:
+	"""FCM HTTP v1 message. Data only: the service worker (www/sw.js) shows the notification
+	itself. "Urgency: high" makes Apple and Google deliver it at once instead of batching it."""
+	return {
+		"message": {
+			"token": token,
+			"data": {key: str(value) for key, value in data.items()},
+			"webpush": {"headers": {"Urgency": "high", "TTL": str(PUSH_TTL)}},
+		}
+	}
+
+
 def get_fcm_settings():
 	return frappe.get_cached_doc("Service Worker")
 
@@ -137,6 +156,7 @@ def get_fcm_access_token(service_account_info: dict) -> str:
 	response = requests.post(
 		token_url,
 		data={"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": signed_jwt},
+		timeout=REQUEST_TIMEOUT,
 	)
 	response.raise_for_status()
 	return response.json()["access_token"]
@@ -183,9 +203,9 @@ def send_direct_fcm(
 		if icon:
 			data_payload["notification_icon"] = icon
 
-		payload = {"message": {"token": token_row.fcm_token, "data": data_payload}}
+		payload = build_fcm_message(token_row.fcm_token, data_payload)
 		try:
-			res = requests.post(url, json=payload, headers=headers)
+			res = requests.post(url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
 			if res.status_code == 200:
 				success_count += 1
 			elif res.status_code == 404 or "UNREGISTERED" in res.text:
