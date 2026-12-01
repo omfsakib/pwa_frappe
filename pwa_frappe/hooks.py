@@ -17,6 +17,8 @@ add_to_apps_screen = [
 		"logo": "/assets/pwa_frappe/images/logo.svg",
 		"title": "PWA Frappe",
 		"route": "/app/pwa-frappe",
+		# PWA setup is admin work: only System Managers see the app tile and desk icon
+		"has_permission": "frappe.permissions.check_app_permission",
 	}
 ]
 
