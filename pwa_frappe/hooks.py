@@ -17,6 +17,8 @@ add_to_apps_screen = [
 		"logo": "/assets/pwa_frappe/images/logo.svg",
 		"title": "PWA Frappe",
 		"route": "/app/pwa-frappe",
+		# PWA setup is admin work: only System Managers see the app tile and desk icon
+		"has_permission": "frappe.permissions.check_app_permission",
 	}
 ]
 
@@ -28,6 +30,13 @@ add_to_apps_screen = [
 app_include_js = [
 	"pwa.bundle.js",
 ]
+
+# Website pages (login, portal): iOS home screen icon and title next to the manifest link.
+web_include_js = [
+	"pwa_web.bundle.js",
+]
+
+boot_session = "pwa_frappe.boot.boot_session"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/pwa_frappe/css/pwa_frappe.css"

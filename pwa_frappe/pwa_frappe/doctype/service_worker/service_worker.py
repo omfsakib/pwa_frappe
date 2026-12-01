@@ -6,10 +6,17 @@ import base64
 import frappe
 from cryptography.hazmat.primitives import serialization
 from frappe.model.document import Document
+from frappe.website.utils import clear_cache
 from py_vapid import Vapid01
 
 
 class ServiceWorker(Document):
+	def on_update(self):
+		"""/sw.js and the FCM settings are cached; a new version must reach browsers."""
+		frappe.clear_cache(user="Guest")
+		clear_cache()
+		frappe.clear_document_cache(self.doctype, self.name)
+
 	@frappe.whitelist()
 	def generate_vapid_key(self, event="vapid_progress_bar"):
 		frappe.publish_realtime(event, {"progress": "0"}, user=frappe.session.user)
