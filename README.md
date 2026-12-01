@@ -112,9 +112,21 @@ This inserts a real `Notification Log` entry for that user, which flows through 
 1. Open your site in Chrome
 2. Tap **Add to Home Screen** when prompted
 
-### 🍎 iOS (Safari)
-1. Open your site in Safari
+### 🍎 iOS / iPadOS (Safari)
+1. Open your site in Safari (on iOS 16.4+ also Chrome or Edge)
 2. Tap **Share → Add to Home Screen → Add**
+3. Open the app from the Home Screen
+
+How iOS support works:
+- iOS takes the home screen icon and title from `apple-touch-icon` / `apple-mobile-web-app-*` tags, not from the
+  manifest. The app adds them on desk and website pages from the **Web App Manifest** (largest PNG/JPG icon wins:
+  upload a square 180x180 or larger PNG).
+- The service worker never caches pages or API calls, only static files (`/assets/`, public `/files/`). Safari refuses
+  a cached page that was a redirect, and pages carry the session and CSRF token.
+- Push notifications on iOS (16.4+) work only in the app opened from the Home Screen. Safari asks for permission only
+  after a tap, so desk users there see a one-time **Enable notifications** dialog (snoozed 14 days on "Not now").
+  In iOS Safari outside the installed app, users get a one-time hint to add the app to the Home Screen.
+- Every push shows a notification and the service worker waits for it, otherwise iOS cancels the subscription.
 
 Visit `/install` for a full installation guide.
 
@@ -204,7 +216,7 @@ Extend to include custom routes or caching strategies.
 ## 🌍 Browser Support
 
 ✅ Chrome (Desktop & Mobile)
-✅ Safari (iOS 11.3+)
+✅ Safari (iOS 11.3+ install; iOS 16.4+ push notifications from the Home Screen app)
 
 ---
 
@@ -212,7 +224,7 @@ Extend to include custom routes or caching strategies.
 
 - 🔔 FCM push notifications currently cover the desk `Notification Log` doctype only (no portal/website push yet)
 - 🔒 HTTPS required for PWA features
-- 🍎 Limited iOS PWA support (and no push notifications on iOS Safari)
+- 🍎 iOS push notifications need iOS 16.4+ and the app opened from the Home Screen (Apple limitation)
 
 ---
 

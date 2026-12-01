@@ -9,86 +9,68 @@ import frappe
 no_sitemap = 1
 base_template_path = "templates/www/manifest.json"
 
+DEFAULT_ICONS = [{"src": "/assets/frappe/images/favicon.png", "sizes": "128x128", "type": "image/png"}]
 
-def get_context(context):
-	pwa_manifest = frappe.db.get_singles_dict("Web App Manifest")
-	context.app_name = pwa_manifest.app_name or "Frappe Progressive Web Application"
-	context.short_name = pwa_manifest.short_name
-	context.theme_color = pwa_manifest.theme_color
-	context.background_color = pwa_manifest.background_color
-	context.scope = pwa_manifest.scope
-	context.start_url = pwa_manifest.start_url
-	context.iarc_rating_id = pwa_manifest.iarc_rating_id
 
-	context.description = pwa_manifest.description
-
-	context.display = pwa_manifest.display
-	context.orientation = pwa_manifest.orientation
-
-	context.dir = pwa_manifest.dir
-	context.lang = pwa_manifest.lang
-
-	context.icons = frappe.get_all(
-		"Web App Manifest Icon",
-		fields=["src", "sizes", "type"],
-		filters={"parenttype": "Web App Manifest", "parent": pwa_manifest.name},
+def _rows(doctype: str, fields: list[str], parent: str) -> list[dict]:
+	"""Child rows of the manifest without their empty optional fields."""
+	rows = frappe.get_all(
+		doctype,
+		fields=fields,
+		filters={"parenttype": "Web App Manifest", "parent": parent},
+		order_by="idx asc",
 	)
-	if not context.icons:
-		context.icons = [
-			{"src": "/assets/frappe/images/favicon.png", "sizes": "128x128", "type": "image/png"}
-		]
-	else:
-		# Remove optional fields at None
-		for i in context.icons:
-			if i.sizes is None:
-				i.pop("sizes")
-			if i.type is None:
-				i.pop("type")
+	return [{key: value for key, value in row.items() if value not in (None, "")} for row in rows]
 
-	context.icons = json.dumps(context.icons)
+
+def get_manifest() -> dict:
+	pwa_manifest = frappe.db.get_singles_dict("Web App Manifest")
+	manifest = {"name": pwa_manifest.app_name or "Frappe Progressive Web Application"}
+
+	for key in (
+		"short_name",
+		"theme_color",
+		"background_color",
+		"scope",
+		"start_url",
+		"iarc_rating_id",
+		"description",
+		"display",
+		"orientation",
+		"dir",
+		"lang",
+	):
+		if pwa_manifest.get(key):
+			manifest[key] = pwa_manifest.get(key)
+
+	# A stable id lets browsers recognise the installed app when start_url changes.
+	manifest["id"] = manifest.get("start_url") or "/"
+
+	manifest["icons"] = (
+		_rows("Web App Manifest Icon", ["src", "sizes", "type"], pwa_manifest.name) or DEFAULT_ICONS
+	)
 
 	categories = frappe.get_all(
 		"Web App Manifest Category",
-		fields=["name"],
+		pluck="category",
 		filters={"parenttype": "Web App Manifest", "parent": pwa_manifest.name},
 	)
 	if categories:
-		context.categories = []
-		for c in categories:
-			context.categories.append(c.name)
+		manifest["categories"] = categories
 
-		context.categories = json.dumps(context.categories)
-
-	screenshots = frappe.get_all(
-		"Web App Manifest Screenshot",
-		fields=["src", "sizes", "type", "form_factor"],
-		filters={"parenttype": "Web App Manifest", "parent": pwa_manifest.name},
+	screenshots = _rows(
+		"Web App Manifest Screenshot", ["src", "sizes", "type", "form_factor"], pwa_manifest.name
 	)
 	if screenshots:
-		# Remove optional fields at None
-		for s in screenshots:
-			if s.sizes is None:
-				s.pop("sizes")
-			if s.type is None:
-				s.pop("type")
-			if s.form_factor is None:
-				s.pop("form_factor")
+		manifest["screenshots"] = screenshots
 
-		context.screenshots = json.dumps(screenshots)
+	related = _rows("Web App Manifest Related Application", ["platform", "url", "id"], pwa_manifest.name)
+	if related:
+		manifest["related_applications"] = related
+	manifest["prefer_related_applications"] = bool(int(pwa_manifest.prefer_related_applications or 0))
 
-	if pwa_manifest.prefer_related_applications == "0":
-		context.prefer_related_applications = "false"
-	elif pwa_manifest.prefer_related_applications == "1":
-		context.prefer_related_applications = "true"
-	related_applications = frappe.get_all(
-		"Web App Manifest Related Application",
-		fields=["platform", "url", "id"],
-		filters={"parenttype": "Web App Manifest", "parent": pwa_manifest.name},
-	)
-	if related_applications:
-		# Remove optional fields at None
-		for r in related_applications:
-			if r.id is None:
-				r.pop("id")
+	return manifest
 
-		context.related_applications = json.dumps(related_applications)
+
+def get_context(context):
+	context.manifest_json = json.dumps(get_manifest(), indent=2, ensure_ascii=False)

@@ -10,25 +10,67 @@
 <h2>{{ _("Learn how to install this application on your device") }}</h2>
 <p>{{ _("This application is actually a Progressive Web App (PWA) that can be directly installed to your device. Learn more about how to install this application on your device:")}}</p>
 
-<button class="btn btn-primary btn-pwa-install">{{ _("Install") }}</button>
+<p class="pwa-installed alert alert-success" style="display: none">{{ _("This application is already installed on this device.") }}</p>
 
-<h2>{{_("Install on Chrome (desktop)")}}</h2>
-<p>{{_("When using Chrome for Desktop you can click on the menu (the 3 dots in the upper-right corner) then 'Install ...' to add the application to Chrome Applications.")}}</p>
+<button class="btn btn-primary btn-pwa-install" style="display: none">{{ _("Install") }}</button>
+
+<div class="pwa-install-ios">
+<h2>{{ _("Install on iPhone or iPad") }}</h2>
+<p>{{ _("Open this site in Safari (on iOS 16.4 and later also Chrome or Edge), then:")}}</p>
+
+<ol>
+    <li>{{_("Tap the 'Share' button")}}</li>
+    <img src="/assets/pwa_frappe/images/ios_share.jpg" alt="{{_("Add to iOS Home Screen")}}" title="{{_("Add to iOS Home Screen")}}" class="screenshot">
+    <li>{{_("Tap the icon labeled 'Add to Home Screen'")}}</li>
+    <img src="/assets/pwa_frappe/images/ios_share_2.jpg" alt="{{_("Tap 'Add' in the upper-right corner")}}" title="{{_("Tap 'Add' in the upper-right corner")}}" class="screenshot">
+    <li>{{_("Confirm the name of the app, then tap 'Add' in the upper-right corner")}}</li>
+    <li>{{_("Open the application from your Home Screen. Notifications on iPhone and iPad work only in the app opened from the Home Screen (iOS 16.4 or later).")}}</li>
+</ol>
+</div>
 
 <h2>{{_("Install on Android")}}</h2>
 <p>{{_("Using Chrome for Android you will automatically be prompted to install the app on your system. Click 'Install' to install the application on your device.")}}</p>
 
-<h2>{{ _("Install on iOS") }}</h2>
-<p>{{ _("To install a PWA on your Home Screen follow these steps:")}}</p>
+<h2>{{_("Install on Chrome (desktop)")}}</h2>
+<p>{{_("When using Chrome for Desktop you can click on the menu (the 3 dots in the upper-right corner) then 'Install ...' to add the application to Chrome Applications.")}}</p>
 
-<ul>
-    <li>{{_("Tap the 'Share' button of 'Safari'")}}</li>
-    <img src="/assets/pwa_frappe/images/ios_share.jpg" alt="{{_("Add to iOS Home Screen")}}" title="{{_("Add to iOS Home Screen")}}" class="screenshot">
-    <li>{{_("Tap the icon labeled 'Add to Home Screen'")}}</li>
-    <img src="/assets/pwa_frappe/images/ios_share_2.jpg" alt="{{_("Tap 'Add' in the upper-right corner")}}" title=""{{_("Tap 'Add' in the upper-right corner")}}" class="screenshot">
-    <li>{{_("Tap 'Add' in the upper-right corner")}}</li>
-    <li>{{_("Confirm the name of the PWA then tap 'Add' in the upper-right corner")}}</li>
-    <li>{{_("You can now launch the application from your Home Screen")}}</li>
-</ul>
+<script>
+(function () {
+	var ua = navigator.userAgent;
+	var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+	var standalone = window.navigator.standalone === true ||
+		(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+	var installed = document.querySelector(".pwa-installed");
+	var button = document.querySelector(".btn-pwa-install");
+	var iosBlock = document.querySelector(".pwa-install-ios");
 
+	if (standalone) {
+		installed.style.display = "";
+	}
+	if (ios && iosBlock) {
+		// Put the iOS steps first on iPhone and iPad.
+		iosBlock.parentNode.insertBefore(iosBlock, button.nextSibling);
+	}
+
+	// Chrome, Edge and Android can install from a button; iOS cannot.
+	var promptEvent = null;
+	window.addEventListener("beforeinstallprompt", function (event) {
+		event.preventDefault();
+		promptEvent = event;
+		button.style.display = "";
+	});
+	button.addEventListener("click", function () {
+		if (!promptEvent) return;
+		promptEvent.prompt();
+		promptEvent.userChoice.then(function () {
+			promptEvent = null;
+			button.style.display = "none";
+		});
+	});
+	window.addEventListener("appinstalled", function () {
+		button.style.display = "none";
+		installed.style.display = "";
+	});
+})();
+</script>
 {% endblock %}
