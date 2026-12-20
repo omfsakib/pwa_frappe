@@ -29,11 +29,15 @@ def get_default_icon():
 
 
 @frappe.whitelist()
-def get_fcm_config() -> dict:
-	"""Returns the Firebase Web configuration and VAPID public key for the client SDK."""
+def get_fcm_config() -> dict | None:
+	"""Returns the Firebase Web configuration and VAPID public key for the client SDK.
+
+	Returns None when FCM is disabled: the desk asks on every page load, so throwing would show
+	every user an error popup.
+	"""
 	settings = get_fcm_settings()
 	if not settings.enable_fcm:
-		frappe.throw(_("FCM push notifications are not enabled on this site"))
+		return None
 
 	if not settings.fcm_web_config or not settings.fcm_vapid_public_key:
 		frappe.throw(
