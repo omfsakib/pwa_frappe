@@ -1,225 +1,158 @@
-
 // Service Worker
+//
+// Safari (iOS and macOS) is strict about service workers, so this worker only touches what is
+// safe to cache:
+// - Static files (/assets/, public /files/) are cached and refreshed in the background.
+// - Pages are always loaded from the network, never from the cache. Pages carry the CSRF token
+//   and the session, and Safari refuses a cached page that was a redirect
+//   ("Response served by service worker has redirections").
+// - API calls, socket.io, non-GET requests, range requests (video/audio) and other sites are
+//   left to the browser.
 var CACHE_NAME = 'frappe-static-v{{ sw_version }}';
-
-var NO_CACHE_PREFIXES = ['/api/', '/private/'];
-var NO_CACHE_PATHS = ['/app', '/desk', '/login', '/logout', '/sw.js', '/printview'];
 
 var urlsToCache = [
     '/manifest.json',
-    '{{ (favicon or "/assets/frappe/images/favicon.png") | abs_url }}',
-    // CSS
-    '/assets/frappe/css/bootstrap.css',
-    '/assets/css/frappe-web.css',
-    '/website_theme.css',
-    {%- for link in web_include_css %}
-    '{{ link|abs_url }}',
-    {%- endfor %}
-    // JS
-    '/assets/frappe/js/lib/bootstrap.min.js',
-    '/assets/frappe/js/lib/socket.io.min.js',
-    '/assets/frappe/js/lib/jquery/jquery.min.js',
-    '/assets/js/frappe-web.min.js',
-	{%- for link in web_include_js %}
-    '{{ link|abs_url }}',
+    {%- for link in precache_urls %}
+    '{{ link }}',
     {%- endfor %}
 ];
 
-// Install stage sets up the index page (home page) in the cache and opens a new cache
-this.addEventListener('install', function (event) {
-    console.log('[SW] Install Event processing');
+var DEFAULT_ICON = '{{ (favicon or "/assets/frappe/images/favicon.png") | abs_url }}';
 
-    // Perform install steps
+self.addEventListener('install', function (event) {
+    // One missing file must not stop the others from being cached.
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(function (cache) {
-                console.log('[SW] Installing cache ' + CACHE_NAME);
-                return cache.addAll(urlsToCache)
-                    .catch(function (err) {
-                        console.log('[SW] Cache install Failed: ' + err);
-                    });
-            }).then(function () {
-                return self.skipWaiting();
-            }).catch(function (err) {
-                console.log('[SW] Install Failed: ' + err);
-            })
-    );
-});
-
-// Only cache static same-origin GET requests. Caching HTML pages (like /app)
-// serves stale embedded frappe.csrf_token values and causes 400 CSRFTokenError
-// on subsequent POST calls after a session change.
-function isCacheableRequest(request) {
-    if (request.method !== 'GET' || request.mode === 'navigate' || request.destination === 'document') {
-        return false;
-    }
-    if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') {
-        return false;
-    }
-    var url = new URL(request.url);
-    if (url.origin !== location.origin) {
-        return false;
-    }
-    if (NO_CACHE_PREFIXES.some(function (prefix) { return url.pathname.startsWith(prefix); })) {
-        return false;
-    }
-    if (NO_CACHE_PATHS.some(function (path) { return url.pathname === path || url.pathname.startsWith(path + '/'); })) {
-        return false;
-    }
-    return true;
-}
-
-// Serve cached static assets first and refresh them in the background
-this.addEventListener('fetch', function (event) {
-    if (!isCacheableRequest(event.request)) {
-        return;
-    }
-    event.respondWith(
-        caches.match(event.request)
-            .then(function (response) {
-                if (!response) {
-                    return handleNoCacheMatch(event);
-                }
-                // Update cache record in the background
-                fetchFromNetworkAndCache(event);
-                // Reply with stale data
-                return response;
-            })
-    );
-});
-
-// When activating the Service Worker, clear older caches and take control immediately
-this.addEventListener('activate', function (event) {
-    event.waitUntil(
-        caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (key) {
-                return clearCache(key);
+        caches.open(CACHE_NAME).then(function (cache) {
+            return Promise.all(urlsToCache.map(function (url) {
+                return cache.add(new Request(url, { cache: 'reload' })).catch(function (err) {
+                    console.log('[SW] Could not cache ' + url + ': ' + err);
+                });
             }));
         }).then(function () {
-            return self.clients.claim();
+            return self.skipWaiting();
         })
     );
 });
 
-// FCM config is passed as a query param when the service worker is registered
-// (see public/js/fcm.js). When present, Firebase Messaging owns 'push' handling.
-var fcmConfigParam = new URL(location).searchParams.get('config');
-
-// Respond to 'push' events and trigger notifications on the registration
-// Skipped when FCM is active to avoid double-handling FCM push payloads.
-this.addEventListener('push', function (event) {
-    if (fcmConfigParam) {
-        return;
-    }
-    let title = (event.data && event.data.text());
-    let tag = "push-frappe-notification";
-    let icon = '{{ (favicon or "/assets/frappe/images/favicon.png") | abs_url }}';
-
+self.addEventListener('activate', function (event) {
     event.waitUntil(
-        self.registration.showNotification(title, { icon, tag })
+        caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (key) {
+                if (key !== CACHE_NAME) {
+                    console.log('[SW] Cleaning cache ' + key);
+                    return caches.delete(key);
+                }
+            }));
+        })
+        // No clients.claim(): app pages with their own worker (Raven) take a new controller for an
+        // update of themselves and ask the person to refresh. Push works without it; caching starts
+        // with the next page.
     );
 });
 
-// --- Firebase Cloud Messaging (background push) ---
-try {
-    if (fcmConfigParam) {
-        importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js');
-        importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js');
-
-        firebase.initializeApp(JSON.parse(fcmConfigParam));
-        var fcmMessaging = firebase.messaging();
-
-        fcmMessaging.onBackgroundMessage(function (payload) {
-            var data = payload.data || {};
-            var notificationTitle = data.title || 'Notification';
-            var notificationOptions = { body: data.body || '' };
-            if (data.notification_icon) {
-                notificationOptions.icon = data.notification_icon;
-            }
-            if (data.click_action) {
-                notificationOptions.data = { url: data.click_action };
-            }
-            self.registration.showNotification(notificationTitle, notificationOptions);
-        });
+function isCacheableAsset(request, url) {
+    if (request.method !== 'GET' || url.origin !== self.location.origin) {
+        return false;
     }
-} catch (err) {
-    console.error('[SW] Failed to initialize Firebase Cloud Messaging', err);
+    if (request.headers.has('range')) {
+        return false;
+    }
+    return url.pathname.indexOf('/assets/') === 0 || url.pathname.indexOf('/files/') === 0;
 }
 
-this.addEventListener('notificationclick', function (event) {
-    event.notification.close();
-    var url = event.notification.data && event.notification.data.url;
-    if (url) {
-        event.waitUntil(clients.openWindow(url));
+// Safari refuses to show a page whose response was redirected inside the worker. Copy the
+// response into a fresh one without the redirect flag.
+function withoutRedirect(response) {
+    if (!response.redirected) {
+        return Promise.resolve(response);
     }
-});
+    return response.blob().then(function (body) {
+        return new Response(body, {
+            headers: response.headers,
+            status: response.status,
+            statusText: response.statusText,
+        });
+    });
+}
 
+self.addEventListener('fetch', function (event) {
+    var request = event.request;
+    var url = new URL(request.url);
 
-function fetchFromNetworkAndCache(event) {
-    // DevTools opening will trigger these o-i-c requests, which this SW can't handle.
-    // There's probaly more going on here, but I'd rather just ignore this problem. :)
-    // https://github.com/paulirish/caltrainschedule.io/issues/49
-    if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') {
+    if (request.mode === 'navigate') {
+        if (request.method !== 'GET' || url.origin !== self.location.origin) {
+            return;
+        }
+        event.respondWith(fetch(request).then(withoutRedirect));
         return;
     }
 
-    return fetch(event.request).then(function (res) {
-        // foreign requests may be res.type === 'opaque' and missing a url
-        if (!res.url) {
-            return res;
-        }
-        // Only cache successful non-HTML GET responses from the same origin
-        if (!res.ok || event.request.method !== 'GET') {
-            return res;
-        }
-        var contentType = res.headers.get('content-type') || '';
-        if (contentType.includes('text/html')) {
-            return res;
-        }
-        if (new URL(res.url).origin !== location.origin) {
-            return res;
-        }
-
-        // If request was success, add or update it in the cache
-        updateCache(event.request, res.clone());
-        // TODO: figure out if the content is new and therefore the page needs a reload.
-
-        return res;
-    }).catch(function (err) {
-        console.error(event.request.url, err);
-        console.log('[SW] Network request Failed. Serving content from cache: ' + err);
-        return fromCache(event.request);
-    });
-}
-
-function handleNoCacheMatch(event) {
-    return fetchFromNetworkAndCache(event);
-}
-
-function fromCache(request) {
-    // Check to see if you have it in the cache
-    // Return response
-    // If not in the cache, then return error page
-    return caches.open(CACHE_NAME).then(function (cache) {
-        return cache.match(request).then(function (matching) {
-            if (!matching || matching.status === 404) {
-                return Promise.reject("no-match");
-            }
-
-            return matching;
-        });
-    });
-}
-
-function updateCache(request, response) {
-    return caches.open(CACHE_NAME).then(function (cache) {
-        return cache.put(request, response);
-    });
-}
-
-function clearCache(key) {
-    if (key !== CACHE_NAME) {
-        console.log('[SW] Cleaning cache ' + key);
-        return caches.delete(key);
+    if (!isCacheableAsset(request, url)) {
+        return;  // let the browser handle it normally
     }
+
+    event.respondWith(
+        caches.open(CACHE_NAME).then(function (cache) {
+            return cache.match(request).then(function (cached) {
+                var network = fetch(request).then(function (response) {
+                    if (response.ok && response.type === 'basic' && !response.redirected) {
+                        cache.put(request, response.clone());
+                    }
+                    return response;
+                });
+                if (cached) {
+                    event.waitUntil(network.catch(function () {}));
+                    return cached;
+                }
+                return network;
+            });
+        })
+    );
+});
+
+// Push messages. FCM sends `{"data": {...}, "from": ..., "fcmMessageId": ...}`; classic web push
+// may send plain text. Safari cancels the subscription after a few pushes that show nothing, so
+// every push shows a notification and the event waits for it.
+function parsePush(event) {
+    var data = {};
+    if (!event.data) {
+        return data;
+    }
+    try {
+        var json = event.data.json();
+        data = json.data || json.notification || json;
+    } catch (e) {
+        data = { title: event.data.text() };
+    }
+    return data;
 }
+
+self.addEventListener('push', function (event) {
+    var data = parsePush(event);
+    var options = {
+        body: data.body || '',
+        icon: data.notification_icon || data.icon || DEFAULT_ICON,
+        tag: data.tag || undefined,
+        data: { url: data.click_action || data.url || '/app' },
+    };
+    event.waitUntil(
+        self.registration.showNotification(data.title || 'Notification', options)
+    );
+});
+
+self.addEventListener('notificationclick', function (event) {
+    event.notification.close();
+    var url = (event.notification.data && event.notification.data.url) || '/app';
+    var target = new URL(url, self.location.origin).href;
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (windows) {
+            for (var i = 0; i < windows.length; i++) {
+                if (windows[i].url === target && 'focus' in windows[i]) {
+                    return windows[i].focus();
+                }
+            }
+            return self.clients.openWindow(target);
+        })
+    );
+});

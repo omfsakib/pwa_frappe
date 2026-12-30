@@ -15,6 +15,7 @@ class FCMUserToken(Document):
 		from frappe.types import DF
 
 		fcm_token: DF.SmallText
+		session_key: DF.Data | None
 		user: DF.Link
 
 	# end: auto-generated types

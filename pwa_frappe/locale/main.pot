@@ -1,0 +1,586 @@
+# Translations template for Pwa Frappe.
+# Copyright (C) 2026 omfsakib@gmail.com
+# This file is distributed under the same license as the Pwa Frappe project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Pwa Frappe VERSION\n"
+"Report-Msgid-Bugs-To: omfsakib@gmail.com\n"
+"POT-Creation-Date: 2026-12-01 12:16+0307\n"
+"PO-Revision-Date: 2026-12-01 12:16+0307\n"
+"Last-Translator: omfsakib@gmail.com\n"
+"Language-Team: omfsakib@gmail.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#. Content of the 'Help' (HTML) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:72
+msgid ""
+"<center>\n"
+"<p>Go to <a href=\"#Form/Website Settings/Website Settings\">Website Settings</a> and add into \"HTML HEADER &amp; ROBOTS\" the web app manifest:</p>\n"
+"<p>\n"
+"<code>\n"
+"&lt;link href=\"/manifest.json\" rel=\"manifest\"&gt;\n"
+"</code>\n"
+"</p>\n"
+"or simply click on the following button for automatic setup:\n"
+"<p></p>\n"
+"</center>"
+msgstr ""
+
+#. Header text in the PWA Frappe Workspace
+#: pwa_frappe/pwa_frappe/workspace/pwa_frappe/pwa_frappe.json:3
+msgid "<span class=\"h4\">PWA Frappe</span>"
+msgstr ""
+
+#: pwa_frappe/www/install.html:23
+msgid "Add to iOS Home Screen"
+msgstr ""
+
+#. Name of a role
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:224
+msgid "All"
+msgstr ""
+
+#. Label of the configure_pwa (Button) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:77
+msgid "Automatically configure PWA"
+msgstr ""
+
+#. Label of the background_color (Color) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:62
+msgid "Background Color"
+msgstr ""
+
+#. Label of the categories_section_break (Section Break) field in DocType 'Web
+#. App Manifest'
+#. Label of the categories (Table) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:155
+msgid "Categories"
+msgstr ""
+
+#. Label of the category (Data) field in DocType 'Web App Manifest Category'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_category/web_app_manifest_category.json:34
+msgid "Category"
+msgstr ""
+
+#. Description of the 'Configure Desk' (Check) field in DocType 'Web App
+#. Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:195
+msgid "Check this if you want to have the install option while using desk."
+msgstr ""
+
+#. Label of the configure_desk (Check) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:198
+msgid "Configure Desk"
+msgstr ""
+
+#: pwa_frappe/www/install.html:26
+msgid "Confirm the name of the app, then tap 'Add' in the upper-right corner"
+msgstr ""
+
+#. Label of the description (Long Text) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:103
+msgid "Description"
+msgstr ""
+
+#. Label of the dir (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:130
+msgid "Direction"
+msgstr ""
+
+#. Label of the display (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:112
+msgid "Display"
+msgstr ""
+
+#: pwa_frappe/public/dist/js/pwa.bundle.73KGR7SI.js:140
+#: pwa_frappe/public/js/fcm.js:116
+msgid "Enable"
+msgstr ""
+
+#. Label of the enable_fcm (Check) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:46
+msgid "Enable FCM Push Notifications"
+msgstr ""
+
+#: pwa_frappe/public/dist/js/pwa.bundle.73KGR7SI.js:131
+#: pwa_frappe/public/js/fcm.js:107
+msgid "Enable notifications"
+msgstr ""
+
+#. Label of the fcm_service_account_json (Password) field in DocType 'Service
+#. Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:72
+msgid "FCM Service Account JSON"
+msgstr ""
+
+#. Label of the fcm_token (Small Text) field in DocType 'FCM User Token'
+#: pwa_frappe/pwa_frappe/doctype/fcm_user_token/fcm_user_token.json:25
+msgid "FCM Token"
+msgstr ""
+
+#. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a shortcut in the PWA Frappe Workspace
+#: pwa_frappe/pwa_frappe/doctype/fcm_user_token/fcm_user_token.json:36
+#: pwa_frappe/pwa_frappe/sidebar/pwa_frappe/pwa_frappe.json:58
+#: pwa_frappe/pwa_frappe/workspace/pwa_frappe/pwa_frappe.json:46
+msgid "FCM User Token"
+msgstr ""
+
+#. Label of the fcm_vapid_public_key (Data) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:53
+msgid "FCM VAPID Public Key"
+msgstr ""
+
+#. Label of the fcm_web_config (Code) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:60
+msgid "FCM Web Config (JSON)"
+msgstr ""
+
+#: pwa_frappe/fcm.py:64
+msgid "FCM Web Config must be valid JSON"
+msgstr ""
+
+#. Label of the fcm_section (Section Break) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:40
+msgid "Firebase Cloud Messaging (FCM)"
+msgstr ""
+
+#. Description of the 'FCM Service Account JSON' (Password) field in DocType
+#. 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:69
+msgid "Firebase service account JSON (with the Firebase Cloud Messaging API scope) used to send push notifications from the server."
+msgstr ""
+
+#. Label of the form_factor (Select) field in DocType 'Web App Manifest
+#. Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:46
+msgid "Form Factor"
+msgstr ""
+
+#. Label of the generate_vapid_key (Button) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:23
+msgid "Generate VAPID Key"
+msgstr ""
+
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.js:10
+msgid "Generating VAPID key"
+msgstr ""
+
+#: pwa_frappe/public/dist/js/pwa.bundle.73KGR7SI.js:135
+#: pwa_frappe/public/js/fcm.js:111
+msgid "Get a notification on this device when you are mentioned, assigned or sent an alert."
+msgstr ""
+
+#. Label of the help (HTML) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:71
+msgid "Help"
+msgstr ""
+
+#. Label of a Sidebar Item
+#: pwa_frappe/pwa_frappe/sidebar/pwa_frappe/pwa_frappe.json:28
+msgid "Home"
+msgstr ""
+
+#: pwa_frappe/www/install.html:3 pwa_frappe/www/install.html:9
+msgid "How to install"
+msgstr ""
+
+#. Label of the iarc_rating_id (Data) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:98
+msgid "IARC Rating ID"
+msgstr ""
+
+#. Label of the id (Data) field in DocType 'Web App Manifest Related
+#. Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:101
+msgid "ID"
+msgstr ""
+
+#. Label of the icon (Data) field in DocType 'Web App Manifest Icon'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_icon/web_app_manifest_icon.json:34
+msgid "Icon"
+msgstr ""
+
+#. Label of the icons_section_break (Section Break) field in DocType 'Web App
+#. Manifest'
+#. Label of the icons (Table) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:143
+msgid "Icons"
+msgstr ""
+
+#: pwa_frappe/www/install.html:15
+msgid "Install"
+msgstr ""
+
+#: pwa_frappe/www/install.html:31
+msgid "Install on Android"
+msgstr ""
+
+#: pwa_frappe/www/install.html:34
+msgid "Install on Chrome (desktop)"
+msgstr ""
+
+#: pwa_frappe/www/install.html:18
+msgid "Install on iPhone or iPad"
+msgstr ""
+
+#. Label of the lang (Link) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:137
+msgid "Lang"
+msgstr ""
+
+#: pwa_frappe/www/install.html:10
+msgid "Learn how to install this application on your device"
+msgstr ""
+
+#. Label of the app_name (Data) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:44
+msgid "Name"
+msgstr ""
+
+#: pwa_frappe/public/dist/js/pwa.bundle.73KGR7SI.js:149
+#: pwa_frappe/public/js/fcm.js:126
+msgid "Not now"
+msgstr ""
+
+#: pwa_frappe/www/install.html:27
+msgid "Open the application from your Home Screen. Notifications on iPhone and iPad work only in the app opened from the Home Screen (iOS 16.4 or later)."
+msgstr ""
+
+#: pwa_frappe/www/install.html:19
+msgid "Open this site in Safari (on iOS 16.4 and later also Chrome or Edge), then:"
+msgstr ""
+
+#. Label of the orientation (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:119
+msgid "Orientation"
+msgstr ""
+
+#. Title of a Sidebar
+#. Name of a Workspace
+#: pwa_frappe/pwa_frappe/sidebar/pwa_frappe/pwa_frappe.json:70
+#: pwa_frappe/pwa_frappe/workspace/pwa_frappe/pwa_frappe.json:14
+msgid "PWA Frappe"
+msgstr ""
+
+#. Label of the platform (Select) field in DocType 'Web App Manifest Related
+#. Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:67
+msgid "Platform"
+msgstr ""
+
+#. Label of the prefer_related_applications (Check) field in DocType 'Web App
+#. Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:185
+msgid "Prefer Related Applications"
+msgstr ""
+
+#. Label of a Desktop Icon
+#: pwa_frappe/desktop_icon/pwa_frappe.json:10
+msgid "Pwa Frappe"
+msgstr ""
+
+#. Label of the related_applications (Table) field in DocType 'Web App
+#. Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:190
+msgid "Related Applications"
+msgstr ""
+
+#. Label of the applications_section_break (Section Break) field in DocType
+#. 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:179
+msgid "Related applications"
+msgstr ""
+
+#. Label of the scope (Data) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:87
+msgid "Scope"
+msgstr ""
+
+#. Label of the screenshot (Data) field in DocType 'Web App Manifest
+#. Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:21
+msgid "Screenshot"
+msgstr ""
+
+#. Label of the screenshots_section_break (Section Break) field in DocType 'Web
+#. App Manifest'
+#. Label of the screenshots (Table) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:167
+msgid "Screenshots"
+msgstr ""
+
+#. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a shortcut in the PWA Frappe Workspace
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:82
+#: pwa_frappe/pwa_frappe/sidebar/pwa_frappe/pwa_frappe.json:43
+#: pwa_frappe/pwa_frappe/workspace/pwa_frappe/pwa_frappe.json:39
+msgid "Service Worker"
+msgstr ""
+
+#. Label of the short_name (Data) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:50
+msgid "Short name"
+msgstr ""
+
+#. Label of the sizes (Data) field in DocType 'Web App Manifest Icon'
+#. Label of the sizes (Data) field in DocType 'Web App Manifest Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_icon/web_app_manifest_icon.json:67
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:29
+msgid "Sizes"
+msgstr ""
+
+#. Label of the src (Attach Image) field in DocType 'Web App Manifest Icon'
+#. Label of the src (Attach Image) field in DocType 'Web App Manifest
+#. Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_icon/web_app_manifest_icon.json:133
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:40
+msgid "Source"
+msgstr ""
+
+#. Label of the start_url (Data) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:93
+msgid "Start URL"
+msgstr ""
+
+#. Name of a role
+#: pwa_frappe/pwa_frappe/doctype/fcm_user_token/fcm_user_token.json:48
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:90
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:216
+msgid "System Manager"
+msgstr ""
+
+#: pwa_frappe/www/install.html:25
+msgid "Tap 'Add' in the upper-right corner"
+msgstr ""
+
+#: pwa_frappe/www/install.html:22
+msgid "Tap the 'Share' button"
+msgstr ""
+
+#: pwa_frappe/www/install.html:24
+msgid "Tap the icon labeled 'Add to Home Screen'"
+msgstr ""
+
+#. Description of the 'FCM Web Config (JSON)' (Code) field in DocType 'Service
+#. Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:57
+msgid "The Firebase web app config object (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId), as JSON."
+msgstr ""
+
+#. Description of the 'FCM VAPID Public Key' (Data) field in DocType 'Service
+#. Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:50
+msgid "The VAPID key pair generated in the Firebase Console under Project Settings > Cloud Messaging > Web configuration."
+msgstr ""
+
+#. Label of the theme_color (Color) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:56
+msgid "Theme color"
+msgstr ""
+
+#: pwa_frappe/www/install.html:11
+msgid "This application is actually a Progressive Web App (PWA) that can be directly installed to your device. Learn more about how to install this application on your device:"
+msgstr ""
+
+#: pwa_frappe/www/install.html:13
+msgid "This application is already installed on this device."
+msgstr ""
+
+#: pwa_frappe/public/dist/js/pwa.bundle.73KGR7SI.js:164
+#: pwa_frappe/public/js/fcm.js:142
+#, python-brace-format
+msgid "To get notifications on iPhone or iPad, add this app to your Home Screen: Share, then Add to Home Screen. {0}"
+msgstr ""
+
+#. Label of the type (Data) field in DocType 'Web App Manifest Icon'
+#. Label of the type (Data) field in DocType 'Web App Manifest Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_icon/web_app_manifest_icon.json:100
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:35
+msgid "Type"
+msgstr ""
+
+#. Label of the url (Data) field in DocType 'Web App Manifest Related
+#. Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:34
+msgid "URL"
+msgstr ""
+
+#. Label of the user (Link) field in DocType 'FCM User Token'
+#: pwa_frappe/pwa_frappe/doctype/fcm_user_token/fcm_user_token.json:17
+msgid "User"
+msgstr ""
+
+#: pwa_frappe/www/install.html:32
+msgid "Using Chrome for Android you will automatically be prompted to install the app on your system. Click 'Install' to install the application on your device."
+msgstr ""
+
+#. Label of the vapid_private_key (Long Text) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:34
+msgid "VAPID Private Key"
+msgstr ""
+
+#. Label of the vapid_public_key (Data) field in DocType 'Service Worker'
+#: pwa_frappe/pwa_frappe/doctype/service_worker/service_worker.json:28
+msgid "VAPID Public Key"
+msgstr ""
+
+#. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a shortcut in the PWA Frappe Workspace
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:208
+#: pwa_frappe/pwa_frappe/sidebar/pwa_frappe/pwa_frappe.json:13
+#: pwa_frappe/pwa_frappe/workspace/pwa_frappe/pwa_frappe.json:32
+msgid "Web App Manifest"
+msgstr ""
+
+#. Name of a DocType
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_category/web_app_manifest_category.json:64
+msgid "Web App Manifest Category"
+msgstr ""
+
+#. Name of a DocType
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_icon/web_app_manifest_icon.json:164
+msgid "Web App Manifest Icon"
+msgstr ""
+
+#. Name of a DocType
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:131
+msgid "Web App Manifest Related Application"
+msgstr ""
+
+#. Name of a DocType
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:56
+msgid "Web App Manifest Screenshot"
+msgstr ""
+
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.js:9
+msgid "Web app was configured"
+msgstr ""
+
+#: pwa_frappe/www/install.html:35
+msgid "When using Chrome for Desktop you can click on the menu (the 3 dots in the upper-right corner) then 'Install ...' to add the application to Chrome Applications."
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "any"
+msgstr ""
+
+#. Option for the 'Direction' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:131
+msgid "auto"
+msgstr ""
+
+#. Option for the 'Display' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:113
+msgid "browser"
+msgstr ""
+
+#. Option for the 'Platform' (Select) field in DocType 'Web App Manifest
+#. Related Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:70
+msgid "chrome_web_store"
+msgstr ""
+
+#: pwa_frappe/fcm.py:73 pwa_frappe/fcm.py:90
+msgid "fcm_token is required"
+msgstr ""
+
+#. Option for the 'Display' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:113
+msgid "fullscreen"
+msgstr ""
+
+#. Option for the 'Platform' (Select) field in DocType 'Web App Manifest
+#. Related Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:70
+msgid "itunes"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "landscape"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "landscape-primary"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "landscape-secondary"
+msgstr ""
+
+#. Option for the 'Direction' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:131
+msgid "ltr"
+msgstr ""
+
+#. Option for the 'Display' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:113
+msgid "minimal-ui"
+msgstr ""
+
+#. Option for the 'Form Factor' (Select) field in DocType 'Web App Manifest
+#. Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:47
+msgid "narrow"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "natural"
+msgstr ""
+
+#. Option for the 'Platform' (Select) field in DocType 'Web App Manifest
+#. Related Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:70
+msgid "play"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "portrait"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "portrait-primary"
+msgstr ""
+
+#. Option for the 'Orientation' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:120
+msgid "portrait-secondary"
+msgstr ""
+
+#. Option for the 'Direction' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:131
+msgid "rtl"
+msgstr ""
+
+#. Option for the 'Display' (Select) field in DocType 'Web App Manifest'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest/web_app_manifest.json:113
+msgid "standalone"
+msgstr ""
+
+#. Option for the 'Form Factor' (Select) field in DocType 'Web App Manifest
+#. Screenshot'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_screenshot/web_app_manifest_screenshot.json:47
+msgid "wide"
+msgstr ""
+
+#. Option for the 'Platform' (Select) field in DocType 'Web App Manifest
+#. Related Application'
+#: pwa_frappe/pwa_frappe/doctype/web_app_manifest_related_application/web_app_manifest_related_application.json:70
+msgid "windows"
+msgstr ""
+

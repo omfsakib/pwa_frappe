@@ -6,7 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "user",
-  "fcm_token"
+  "fcm_token",
+  "session_key"
  ],
  "fields": [
   {
@@ -25,12 +26,21 @@
    "label": "FCM Token",
    "read_only": 1,
    "reqd": 1
+  },
+  {
+   "description": "Hash of the login that registered this device. Logging out removes the device.",
+   "fieldname": "session_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Session Key",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "icon": "fa fa-bell",
  "in_create": 1,
  "links": [],
- "modified": "2026-07-21 22:17:18.072144",
+ "modified": "2026-12-20 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pwa Frappe",
  "name": "FCM User Token",

@@ -1,119 +1,69 @@
 // Copyright (c) 2026, Md Omar Faruk and contributors
 // For license information, please see license.txt
 //
-// Registers the browser for Firebase Cloud Messaging (FCM) push notifications
-// and subscribes the current desk user's token, so `Notification Log` entries
-// created by `pwa_frappe.fcm.send_push_notification` can reach them even when
-// the desk tab is closed.
+// Registers the browser of the current desk user for push notifications (push_device.js), so
+// `Notification Log` entries created by `pwa_frappe.fcm.send_push_notification` can reach them even
+// when the desk tab is closed. The service worker (www/sw.js) shows every push, also while the
+// desk is open, so the page does not show its own copy.
 
-/* global firebase */
+import { isSnoozed, setupPush, snooze } from "./push_device.js";
 
-(function () {
-	const FIREBASE_SDK_VERSION = "10.8.0";
-	const TOKEN_STORAGE_KEY = "pwa_frappe_fcm_token";
-
-	function loadScript(src) {
-		return new Promise(function (resolve, reject) {
-			if (document.querySelector('script[src="' + src + '"]')) {
-				resolve();
-				return;
-			}
-			const script = document.createElement("script");
-			script.src = src;
-			script.onload = resolve;
-			script.onerror = reject;
-			document.head.appendChild(script);
-		});
-	}
-
-	function loadFirebaseCompatSdk() {
-		const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSION + "/";
-		return loadScript(base + "firebase-app-compat.js").then(function () {
-			return loadScript(base + "firebase-messaging-compat.js");
-		});
-	}
-
-	function fetchFcmConfig() {
-		return frappe.xcall("pwa_frappe.fcm.get_fcm_config", null, "GET");
-	}
-
-	function showForegroundNotification(payload) {
-		const data = payload.data || {};
-		const title = data.title || "Notification";
-		const options = { body: data.body || "" };
-		if (data.notification_icon) {
-			options.icon = data.notification_icon;
-		}
-		if (!("Notification" in window) || Notification.permission !== "granted") {
-			return;
-		}
-		const notification = new Notification(title, options);
-		if (data.click_action) {
-			notification.onclick = function () {
-				window.open(data.click_action, "_blank");
-			};
-		}
-	}
-
-	function initializeFcm() {
-		if (!("serviceWorker" in navigator) || !("Notification" in window)) {
-			return;
-		}
-
-		fetchFcmConfig()
-			.then(function (fcmSettings) {
-				if (!fcmSettings || !fcmSettings.config || !fcmSettings.vapid_public_key) {
-					return;
-				}
-
-				return loadFirebaseCompatSdk().then(function () {
-					const encodedConfig = encodeURIComponent(JSON.stringify(fcmSettings.config));
-					return navigator.serviceWorker
-						.register("/sw.js?config=" + encodedConfig)
-						.then(function (registration) {
-							return Notification.requestPermission().then(function (permission) {
-								if (permission !== "granted") {
-									return;
-								}
-
-								firebase.initializeApp(fcmSettings.config);
-								const messaging = firebase.messaging();
-
-								return messaging
-									.getToken({
-										vapidKey: fcmSettings.vapid_public_key,
-										serviceWorkerRegistration: registration,
-									})
-									.then(function (token) {
-										if (!token) {
-											return;
-										}
-										messaging.onMessage(showForegroundNotification);
-										if (localStorage.getItem(TOKEN_STORAGE_KEY) === token) {
-											return;
-										}
-										return frappe
-											.xcall("pwa_frappe.fcm.subscribe", {
-												fcm_token: token,
-											})
-											.then(function () {
-												localStorage.setItem(TOKEN_STORAGE_KEY, token);
-											});
-									});
-							});
-						});
-				});
-			})
-			.catch(function (err) {
-				// FCM not configured/enabled on this site, or the browser denied permission.
-				console.log("[FCM] Push notifications not initialized:", err?.message || err);
-			});
-	}
-
-	document.addEventListener("DOMContentLoaded", function () {
-		if (typeof frappe === "undefined" || !frappe.session || frappe.session.user === "Guest") {
-			return;
-		}
-		initializeFcm();
+function askWithButton(onTap) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Enable notifications"),
+		fields: [
+			{
+				fieldtype: "HTML",
+				options: `<p>${__(
+					"Get a notification on this device when you are mentioned, assigned or sent an alert."
+				)}</p>`,
+			},
+		],
+		primary_action_label: __("Enable"),
+		primary_action() {
+			dialog.hide();
+			onTap();
+		},
+		secondary_action_label: __("Not now"),
+		secondary_action() {
+			snooze();
+			dialog.hide();
+		},
 	});
-})();
+	dialog.show();
+}
+
+function showIosInstallHint() {
+	if (isSnoozed()) {
+		return;
+	}
+	snooze();
+	frappe.show_alert(
+		{
+			message: __(
+				"To get notifications on iPhone or iPad, add this app to your Home Screen: Share, then Add to Home Screen. {0}",
+				[`<a href="/install">${__("How to install")}</a>`]
+			),
+			indicator: "blue",
+		},
+		15
+	);
+}
+
+function start() {
+	if (typeof frappe === "undefined" || !frappe.session || frappe.session.user === "Guest") {
+		return;
+	}
+	setupPush({
+		call: (method, args) =>
+			frappe.xcall("pwa_frappe.fcm." + method, args, method === "get_fcm_config" ? "GET" : "POST"),
+		askWithButton,
+		onIosBrowser: showIosInstallHint,
+	});
+}
+
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", start);
+} else {
+	start();
+}
