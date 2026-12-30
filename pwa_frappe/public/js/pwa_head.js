@@ -28,12 +28,18 @@ function iconSize(icon) {
 }
 
 export function pickAppleTouchIcon(icons) {
-	// iOS does not use SVG home screen icons.
+	// iOS does not use SVG home screen icons; prefer 180x180, else largest available.
 	const usable = (icons || []).filter(
 		(icon) =>
 			icon && icon.src && !/svg/i.test(icon.type || "") && !/\.svg($|\?)/i.test(icon.src),
 	);
-	usable.sort((a, b) => iconSize(b) - iconSize(a));
+	usable.sort((a, b) => {
+		const sizeA = iconSize(a);
+		const sizeB = iconSize(b);
+		const exactA = sizeA === 180 ? 0 : 1;
+		const exactB = sizeB === 180 ? 0 : 1;
+		return exactA - exactB || sizeB - sizeA;
+	});
 	return usable.length ? usable[0].src : null;
 }
 
@@ -43,7 +49,14 @@ export function ensureManifestLink() {
 	}
 }
 
-export function addHomeScreenTags() {
+function applyHomeScreenTags(title, icon) {
+	ensureMeta("apple-mobile-web-app-title", title);
+	if (icon && !document.querySelector('link[rel="apple-touch-icon"]')) {
+		addTag("link", { rel: "apple-touch-icon", href: icon });
+	}
+}
+
+export function addHomeScreenTags(preset) {
 	const manifestLink = document.querySelector('link[rel="manifest"]');
 	if (!manifestLink) {
 		return Promise.resolve();
@@ -52,19 +65,28 @@ export function addHomeScreenTags() {
 	ensureMeta("mobile-web-app-capable", "yes");
 	ensureMeta("apple-mobile-web-app-capable", "yes");
 
+	if (preset && (preset.title || preset.icon)) {
+		applyHomeScreenTags(preset.title, preset.icon);
+		return Promise.resolve(preset);
+	}
+
 	return fetch(manifestLink.href, { credentials: "same-origin" })
 		.then((response) => (response.ok ? response.json() : null))
 		.then((manifest) => {
 			if (!manifest) {
-				return;
+				return null;
 			}
-			ensureMeta("apple-mobile-web-app-title", manifest.short_name || manifest.name);
-			const icon = pickAppleTouchIcon(manifest.icons);
-			if (icon && !document.querySelector('link[rel="apple-touch-icon"]')) {
-				addTag("link", { rel: "apple-touch-icon", href: icon });
-			}
+			const result = {
+				title: manifest.short_name || manifest.name,
+				icon: pickAppleTouchIcon(manifest.icons),
+			};
+			applyHomeScreenTags(result.title, result.icon);
+			return result;
 		})
-		.catch((err) => console.log("[PWA] Could not read the web app manifest:", err));
+		.catch((err) => {
+			console.log("[PWA] Could not read the web app manifest:", err);
+			return null;
+		});
 }
 
 export function isIos() {

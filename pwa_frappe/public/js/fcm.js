@@ -6,7 +6,7 @@
 // when the desk tab is closed. The service worker (www/sw.js) shows every push, also while the
 // desk is open, so the page does not show its own copy.
 
-import { isSnoozed, setupPush, snooze } from "./push_device.js";
+import { setupPush, snooze } from "./push_device.js";
 
 function askWithButton(onTap) {
 	const dialog = new frappe.ui.Dialog({
@@ -33,23 +33,6 @@ function askWithButton(onTap) {
 	dialog.show();
 }
 
-function showIosInstallHint() {
-	if (isSnoozed()) {
-		return;
-	}
-	snooze();
-	frappe.show_alert(
-		{
-			message: __(
-				"To get notifications on iPhone or iPad, add this app to your Home Screen: Share, then Add to Home Screen. {0}",
-				[`<a href="/install">${__("How to install")}</a>`]
-			),
-			indicator: "blue",
-		},
-		15
-	);
-}
-
 function start() {
 	if (typeof frappe === "undefined" || !frappe.session || frappe.session.user === "Guest") {
 		return;
@@ -58,7 +41,6 @@ function start() {
 		call: (method, args) =>
 			frappe.xcall("pwa_frappe.fcm." + method, args, method === "get_fcm_config" ? "GET" : "POST"),
 		askWithButton,
-		onIosBrowser: showIosInstallHint,
 	});
 }
 

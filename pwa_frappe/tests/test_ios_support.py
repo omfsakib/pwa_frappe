@@ -3,9 +3,12 @@
 
 import json
 
+from unittest.mock import MagicMock
+
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from pwa_frappe import pwa_meta
 from pwa_frappe.boot import boot_session
 from pwa_frappe.fcm import build_fcm_message
 from pwa_frappe.www import manifest as manifest_page
@@ -60,11 +63,92 @@ class TestBoot(IntegrationTestCase):
 		bootinfo = frappe._dict()
 		boot_session(bootinfo)
 		self.assertTrue(bootinfo.pwa_frappe["configure_desk"])
+		self.assertIn("name", bootinfo.pwa_frappe)
+		self.assertIn("icon", bootinfo.pwa_frappe)
 
 		frappe.db.set_single_value("Web App Manifest", "configure_desk", 0)
 		bootinfo = frappe._dict()
 		boot_session(bootinfo)
 		self.assertFalse(bootinfo.pwa_frappe["configure_desk"])
+
+
+class TestPwaMeta(IntegrationTestCase):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_pick_apple_touch_icon_prefers_180_and_skips_svg(self):
+		icons = [
+			{"src": "/files/logo.svg", "sizes": "any", "type": "image/svg+xml"},
+			{"src": "/files/icon-512.png", "sizes": "512x512", "type": "image/png"},
+			{"src": "/files/icon-180.png", "sizes": "180x180", "type": "image/png"},
+		]
+		self.assertEqual(pwa_meta.pick_apple_touch_icon(icons), "/files/icon-180.png")
+		self.assertEqual(
+			pwa_meta.pick_apple_touch_icon(icons[:2]),
+			"/files/icon-512.png",
+		)
+		self.assertIsNone(pwa_meta.pick_apple_touch_icon(icons[:1]))
+
+	def test_build_head_tags_escapes_and_avoids_duplicates(self):
+		meta = {
+			"name": 'Acme "App"',
+			"icon": "/files/icon-512.png",
+			"apple_touch_icons": [{"src": "/files/icon-512.png", "sizes": "512x512"}],
+			"theme_color": "#036D84",
+		}
+		tags = pwa_meta.build_head_tags(existing_html='<link rel="manifest" href="/manifest.json">', meta=meta, include_manifest=True)
+		self.assertNotIn('rel="manifest"', tags)
+		self.assertIn('content="Acme &quot;App&quot;"', tags)
+		self.assertIn('<link rel="apple-touch-icon" href="/files/icon-512.png">', tags)
+		self.assertIn('<link rel="apple-touch-icon" sizes="512x512" href="/files/icon-512.png">', tags)
+		self.assertIn('<meta name="apple-mobile-web-app-capable" content="yes">', tags)
+
+	def test_update_website_context_requires_manifest_link(self):
+		manifest = frappe.get_single("Web App Manifest")
+		manifest.set("icons", [])
+		manifest.append("icons", {"icon": "App icon", "src": "/files/ios-180.png", "sizes": "180x180", "type": "image/png"})
+		manifest.save(ignore_permissions=True)
+
+		no_manifest_ctx = frappe._dict(head_html="")
+		pwa_meta.update_website_context(no_manifest_ctx)
+		self.assertEqual(no_manifest_ctx.head_html, "")
+
+		with_manifest_ctx = frappe._dict(head_html='<link href="/manifest.json" rel="manifest">')
+		pwa_meta.update_website_context(with_manifest_ctx)
+		self.assertIn('<link rel="apple-touch-icon" href="/files/ios-180.png">', with_manifest_ctx.head_html)
+
+	def test_inject_desk_head_tags_respects_configure_desk_and_path(self):
+		manifest = frappe.get_single("Web App Manifest")
+		manifest.configure_desk = 1
+		manifest.set("icons", [])
+		manifest.append("icons", {"icon": "App icon", "src": "/files/desk-512.png", "sizes": "512x512", "type": "image/png"})
+		manifest.save(ignore_permissions=True)
+
+		def make_response(html="<html><head><title>Desk</title></head><body></body></html>", mimetype="text/html"):
+			resp = MagicMock()
+			resp.status_code = 200
+			resp.mimetype = mimetype
+			resp.direct_passthrough = False
+			resp.is_streamed = False
+			resp.get_data.return_value = html
+			return resp
+
+		desk_req = frappe._dict(path="/app/home")
+		desk_resp = make_response()
+		pwa_meta.inject_desk_head_tags(response=desk_resp, request=desk_req)
+		desk_resp.set_data.assert_called_once()
+		injected = desk_resp.set_data.call_args[0][0]
+		self.assertIn('<link rel="manifest" href="/manifest.json">', injected)
+		self.assertIn('<link rel="apple-touch-icon" href="/files/desk-512.png">', injected)
+
+		api_resp = make_response(mimetype="application/json")
+		pwa_meta.inject_desk_head_tags(response=api_resp, request=frappe._dict(path="/api/method/ping"))
+		api_resp.set_data.assert_not_called()
+
+		frappe.db.set_single_value("Web App Manifest", "configure_desk", 0)
+		disabled_resp = make_response()
+		pwa_meta.inject_desk_head_tags(response=disabled_resp, request=desk_req)
+		disabled_resp.set_data.assert_not_called()
 
 
 class TestServiceWorker(IntegrationTestCase):

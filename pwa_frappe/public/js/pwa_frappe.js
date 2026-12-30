@@ -1,3 +1,4 @@
+import { initInstallPrompt } from "./install_prompt.js";
 import { addHomeScreenTags, ensureManifestLink } from "./pwa_head.js";
 
 function setupDeskManifest() {
@@ -6,7 +7,8 @@ function setupDeskManifest() {
 		return;
 	}
 	ensureManifestLink();
-	addHomeScreenTags();
+	addHomeScreenTags({ title: settings.name, icon: settings.icon });
+	initInstallPrompt({ name: settings.name, icon: settings.icon });
 }
 
 if (document.readyState === "loading") {

@@ -3,9 +3,14 @@
 
 import frappe
 
+from pwa_frappe.pwa_meta import get_pwa_meta
+
 
 def boot_session(bootinfo):
-	"""Tell the desk whether to link the web app manifest, so it does not need an extra request."""
+	"""Pass manifest settings to the desk so it skips an extra request on load."""
+	meta = get_pwa_meta()
 	bootinfo.pwa_frappe = {
-		"configure_desk": bool(frappe.db.get_single_value("Web App Manifest", "configure_desk")),
+		"configure_desk": meta["configure_desk"],
+		"name": meta["name"],
+		"icon": meta["icon"],
 	}

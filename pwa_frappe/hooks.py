@@ -37,6 +37,8 @@ web_include_js = [
 ]
 
 boot_session = "pwa_frappe.boot.boot_session"
+update_website_context = "pwa_frappe.pwa_meta.update_website_context"
+after_request = ["pwa_frappe.pwa_meta.inject_desk_head_tags"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/pwa_frappe/css/pwa_frappe.css"
