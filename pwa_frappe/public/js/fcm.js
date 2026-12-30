@@ -34,7 +34,7 @@
 	}
 
 	function fetchFcmConfig() {
-		return frappe.xcall("pwa_frappe.fcm.get_fcm_config");
+		return frappe.xcall("pwa_frappe.fcm.get_fcm_config", null, "GET");
 	}
 
 	function showForegroundNotification(payload) {
@@ -106,7 +106,7 @@
 			})
 			.catch(function (err) {
 				// FCM not configured/enabled on this site, or the browser denied permission.
-				console.log("[FCM] Push notifications not initialized:", err.message || err);
+				console.log("[FCM] Push notifications not initialized:", err?.message || err);
 			});
 	}
 
