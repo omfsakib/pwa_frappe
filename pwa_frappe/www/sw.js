@@ -1,9 +1,11 @@
 
 // Service Worker
-var CACHE_NAME = 'frappe-cache-v{{ sw_version }}';
+var CACHE_NAME = 'frappe-static-v{{ sw_version }}';
+
+var NO_CACHE_PREFIXES = ['/api/', '/private/'];
+var NO_CACHE_PATHS = ['/app', '/desk', '/login', '/logout', '/sw.js', '/printview'];
 
 var urlsToCache = [
-    '/',
     '/manifest.json',
     '{{ (favicon or "/assets/frappe/images/favicon.png") | abs_url }}',
     // CSS
@@ -36,15 +38,42 @@ this.addEventListener('install', function (event) {
                     .catch(function (err) {
                         console.log('[SW] Cache install Failed: ' + err);
                     });
+            }).then(function () {
+                return self.skipWaiting();
             }).catch(function (err) {
-                console.error(event.request.url, err);
                 console.log('[SW] Install Failed: ' + err);
             })
     );
 });
 
-// If any fetch fails, it will look for the request in the cache and serve it from there first
+// Only cache static same-origin GET requests. Caching HTML pages (like /app)
+// serves stale embedded frappe.csrf_token values and causes 400 CSRFTokenError
+// on subsequent POST calls after a session change.
+function isCacheableRequest(request) {
+    if (request.method !== 'GET' || request.mode === 'navigate' || request.destination === 'document') {
+        return false;
+    }
+    if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') {
+        return false;
+    }
+    var url = new URL(request.url);
+    if (url.origin !== location.origin) {
+        return false;
+    }
+    if (NO_CACHE_PREFIXES.some(function (prefix) { return url.pathname.startsWith(prefix); })) {
+        return false;
+    }
+    if (NO_CACHE_PATHS.some(function (path) { return url.pathname === path || url.pathname.startsWith(path + '/'); })) {
+        return false;
+    }
+    return true;
+}
+
+// Serve cached static assets first and refresh them in the background
 this.addEventListener('fetch', function (event) {
+    if (!isCacheableRequest(event.request)) {
+        return;
+    }
     event.respondWith(
         caches.match(event.request)
             .then(function (response) {
@@ -54,19 +83,22 @@ this.addEventListener('fetch', function (event) {
                 // Update cache record in the background
                 fetchFromNetworkAndCache(event);
                 // Reply with stale data
-                return response
+                return response;
             })
     );
 });
 
-// When activating the Service Worker, clear older caches
+// When activating the Service Worker, clear older caches and take control immediately
 this.addEventListener('activate', function (event) {
     event.waitUntil(
         caches.keys().then(function (keys) {
             return Promise.all(keys.map(function (key) {
-                clearCache(key);
+                return clearCache(key);
             }));
-        }));
+        }).then(function () {
+            return self.clients.claim();
+        })
+    );
 });
 
 // FCM config is passed as a query param when the service worker is registered
@@ -136,11 +168,14 @@ function fetchFromNetworkAndCache(event) {
         if (!res.url) {
             return res;
         }
-        // Only cache GET requests
-        if (event.request.method !== 'GET') {
+        // Only cache successful non-HTML GET responses from the same origin
+        if (!res.ok || event.request.method !== 'GET') {
             return res;
         }
-        // regardless, we don't want to cache other origin's assets
+        var contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('text/html')) {
+            return res;
+        }
         if (new URL(res.url).origin !== location.origin) {
             return res;
         }
